@@ -4,9 +4,9 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'iwo.wintech.todo'
+group = 'iwo.wintech.pawatask'
 version = '0.0.1-SNAPSHOT'
-description = 'TodoService'
+description = 'PawaTask'
 
 java {
     toolchain {

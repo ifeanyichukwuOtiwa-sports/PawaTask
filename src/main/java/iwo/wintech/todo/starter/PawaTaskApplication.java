@@ -1,13 +1,13 @@
-package iwo.wintech.todo;
+package iwo.wintech.todo.starter;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class TodoServiceApplication {
+public class PawaTaskApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(TodoServiceApplication.class, args);
+        SpringApplication.run(PawaTaskApplication.class, args);
     }
 
 }
