@@ -1,1 +1,8 @@
-services: { }
+services:
+  pawa-task-mysql:
+    image: 'mysql:8.4.8-oracle'
+    environment:
+      - 'MYSQL_DATABASE=pawa_task'
+      - 'MYSQL_ROOT_PASSWORD=123456'
+    ports:
+      - '6033:3306'

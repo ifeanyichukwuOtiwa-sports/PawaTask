@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-02-20-create-comment-table
+      author: sports
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: comment
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE comment (
+                  id BINARY(16) PRIMARY KEY,
+                  task_id BINARY(16) NOT NULL,
+                  author_id BINARY(16) NOT NULL,
+                  content TEXT NOT NULL,
+                  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                  is_hidden BOOLEAN DEFAULT FALSE
+              );

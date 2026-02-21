@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: 'changelogs/2026-02-20-create-pawatask-table.yaml'
+      relativeToChangelogFile: true
+  - include:
+      file: 'changelogs/2026-02-20-create-comments-table.yaml'
+      relativeToChangelogFile: true
