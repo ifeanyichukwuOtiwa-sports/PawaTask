@@ -7,6 +7,7 @@ import iwo.wintech.pawatask.service.mapper.PawaTaskMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -22,7 +23,9 @@ public class CommentServiceImpl implements CommentService {
         final Comment comment = Comment.builder()
                 .taskId(dto.taskId())
                 .content(dto.content())
+                .authorId(dto.authorId())
                 .id(uuidSupplier.get())
+                .createdAt(LocalDateTime.now())
                 .build();
         commentRepository.save(comment);
     }

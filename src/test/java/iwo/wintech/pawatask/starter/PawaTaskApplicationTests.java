@@ -2,7 +2,9 @@ package iwo.wintech.pawatask.starter;
 
 import iwo.wintech.pawatask.api.PawaTaskRestClient;
 import iwo.wintech.pawatask.entity.Priority;
+import iwo.wintech.pawatask.persistence.dto.CommentDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskDto;
+import iwo.wintech.pawatask.persistence.dto.PawaTaskUpDateDto;
 import iwo.wintech.pawatask.rest.auth.RegisterDto;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatExceptionOfType;
@@ -55,6 +58,41 @@ class PawaTaskApplicationTests {
             assertThat(retrievedTask).isNotNull();
             assertThat(retrievedTask.id()).isEqualTo(createdTask.id());
             assertThat(retrievedTask.title()).isEqualTo("Sanity Check Task");
+
+            final PawaTaskUpDateDto update = PawaTaskUpDateDto.builder()
+                    .title("Sanity Check Task Update")
+                    .description("Verify that the end-to-end flow works Update")
+                    .dueDate(LocalDateTime.now().plusDays(2))
+                    .isPublic(true)
+                    .priority(Priority.CRITICAL)
+                    .build();
+
+            session.client().tasks().update(createdTask.id(), update);
+
+            final PawaTaskDto updatedTask = session.client().tasks().get(createdTask.id());
+
+            assertThat(updatedTask.title()).isEqualTo("Sanity Check Task Update");
+            assertThat(updatedTask.description()).isEqualTo("Verify that the end-to-end flow works Update");
+
+            session.client().tasks().markAsCompleted(createdTask.id());
+
+            final PawaTaskDto completedTask = session.client().tasks().get(createdTask.id());
+
+            assertThat(completedTask.completed()).isTrue();
+
+            // add comment
+            final UUID authorId = UUID.randomUUID();
+            final CommentDto comment = CommentDto.builder()
+                    .taskId(createdTask.id())
+                    .content("Sanity check comment")
+                    .authorId(authorId)
+                    .build();
+            session.client().comments().add(comment);
+            final List<CommentDto> comments = session.client().comments().getForTask(createdTask.id());
+            assertThat(comments).hasSize(1);
+            assertThat(comments.getFirst().content()).isEqualTo("Sanity check comment");
+            assertThat(comments.getFirst().authorId()).isEqualTo(authorId);
+            assertThat(comments.getFirst().taskId()).isEqualTo(createdTask.id());
 
             session.client().tasks().delete(createdTask.id());
 

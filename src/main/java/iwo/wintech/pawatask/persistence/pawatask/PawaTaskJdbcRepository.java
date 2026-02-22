@@ -171,7 +171,11 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
                 WHERE id = :id
                 """;
         jdbcClient.sql(sql)
-                .paramSource(dto)
+                .param("title", dto.title())
+                .param("description", dto.description())
+                .param("dueDate", dto.dueDate())
+                .param("priority", dto.priority().name())
+                .param("isPublic", dto.isPublic())
                 .param("id", PersistenceCommons.convertUUIDToBytes(id))
                 .update();
     }

@@ -16,6 +16,7 @@ public record PawaTaskDto(
         String description,
         LocalDateTime dueDate,
         Priority priority,
-        boolean isPublic
+        boolean isPublic,
+        boolean completed
 ) {
 }

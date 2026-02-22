@@ -1,10 +1,15 @@
 package iwo.wintech.pawatask.persistence.comment;
 
 import iwo.wintech.pawatask.entity.Comment;
+import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
+import iwo.wintech.pawatask.persistence.dto.CommentDto;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,6 +17,15 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Repository
 public class CommentJdbcRepository implements CommentRepository {
+    private static final RowMapper<Comment> commentRowMapper = (rs, rowNum) -> Comment.builder()
+            .id(PersistenceCommons.convertBytesToUUID(rs.getBytes("id")))
+            .taskId(PersistenceCommons.convertBytesToUUID(rs.getBytes("task_id")))
+            .content(rs.getString("content"))
+            .authorId(PersistenceCommons.convertBytesToUUID(rs.getBytes("author_id")))
+            .createdAt(rs.getTimestamp("created_at").toLocalDateTime())
+            .isHidden(rs.getBoolean("is_hidden"))
+            .build();
+
     private final JdbcClient jdbcClient;
 
     @Override
@@ -21,7 +35,12 @@ public class CommentJdbcRepository implements CommentRepository {
                 VALUES (:id, :taskId, :content, :authorId, :createdAt, :isHidden)
                 """;
         jdbcClient.sql(sql)
-                .paramSource(comment)
+                .param("id", PersistenceCommons.convertUUIDToBytes(comment.id()))
+                .param("taskId", PersistenceCommons.convertUUIDToBytes(comment.taskId()))
+                .param("content", comment.content())
+                .param("authorId", PersistenceCommons.convertUUIDToBytes(comment.authorId()))
+                .param("createdAt", comment.createdAt())
+                .param("isHidden", comment.isHidden())
                 .update();
     }
 
@@ -33,8 +52,9 @@ public class CommentJdbcRepository implements CommentRepository {
                 WHERE id = :id
                 """;
         return jdbcClient.sql(sql)
-                .param("id", id)
-                .query(Comment.class).optional();
+                .param("id", PersistenceCommons.convertUUIDToBytes(id))
+                .query(commentRowMapper)
+                .optional();
     }
 
     @Override
@@ -46,9 +66,9 @@ public class CommentJdbcRepository implements CommentRepository {
                     AND (is_hidden = false OR :includeHidden)
                 """;
         return jdbcClient.sql(sql)
-                .param("taskId", taskId)
+                .param("taskId", PersistenceCommons.convertUUIDToBytes(taskId))
                 .param("includeHidden", includeHidden)
-                .query(Comment.class).list();
+                .query(commentRowMapper).list();
     }
 
     @Override
@@ -59,7 +79,7 @@ public class CommentJdbcRepository implements CommentRepository {
                 WHERE id = :commentId
                 """;
         jdbcClient.sql(sql)
-                .param("commentId", commentId)
+                .param("commentId", PersistenceCommons.convertUUIDToBytes(commentId))
                 .param("isHidden", isHidden)
                 .update();
     }
