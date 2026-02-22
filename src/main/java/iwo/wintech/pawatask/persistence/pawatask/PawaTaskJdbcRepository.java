@@ -23,7 +23,7 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
     public void save(final PawaTask task) {
         final String sql = """
                 INSERT INTO pawa_task (id, user_id, title, description, due_date, priority, is_public, created_at)
-                VALUES (:id, :userId, :title, :description, :dueDate, :priority, :isPublic, :createdAt) 
+                VALUES (:id, :userId, :title, :description, :dueDate, :priority, :isPublic, :createdAt)
                 ON DUPLICATE KEY
                     UPDATE title = :title,
                            description = :description,
@@ -34,7 +34,14 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
                 """;
 
         jdbcClient.sql(sql)
-                .paramSource(task)
+                .param("id", PersistenceCommons.convertUUIDToBytes(task.id()))
+                .param("userId", PersistenceCommons.convertUUIDToBytes(task.userId()))
+                .param("title", task.title())
+                .param("description", task.description())
+                .param("dueDate", task.dueDate())
+                .param("priority", task.priority().name())
+                .param("isPublic", task.isPublic())
+                .param("createdAt", task.createdAt())
                 .update();
     }
 

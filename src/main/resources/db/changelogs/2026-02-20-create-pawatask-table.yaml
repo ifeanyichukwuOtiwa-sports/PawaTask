@@ -6,7 +6,7 @@ databaseChangeLog:
         - onFail: MARK_RAN
         - not:
             tableExists:
-              tableName: pawatask
+              tableName: pawa_task
       changes:
         - sql:
             sql: |
@@ -16,7 +16,7 @@ databaseChangeLog:
                   title VARCHAR(255) NOT NULL,
                   description TEXT,
                   due_date TIMESTAMP,
-                  priority VARCHAR(50),
+                  priority ENUM('LOW', 'MEDIUM', 'HIGH', 'CRITICAL') DEFAULT 'MEDIUM',
                   is_public BOOLEAN DEFAULT FALSE,
                   is_deleted BOOLEAN DEFAULT FALSE,
                   completed BOOLEAN DEFAULT FALSE,

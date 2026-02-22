@@ -11,6 +11,10 @@ import java.util.function.Function;
 @UtilityClass
 public class PersistenceCommons {
 
+    public static final String USER_ID = "x-pawa-authorId";
+    public static final String USER_UUID = "x-pawa-userUuid";
+    public static final String TOKEN_HEADER = "x-pawa-token";
+
     public static byte[] convertUUIDToBytes(final UUID uuid) {
         final ByteBuffer bb = ByteBuffer.wrap(new byte[16]);
         bb.putLong(uuid.getMostSignificantBits());
@@ -21,14 +25,5 @@ public class PersistenceCommons {
     public static UUID convertBytesToUUID(final byte[] bytes) {
         final ByteBuffer bb = ByteBuffer.wrap(bytes);
         return new UUID(bb.getLong(), bb.getLong());
-    }
-
-    private <T> void addCondition(final List<String> clauses, final Map<String, Object> params,
-                                  final String condition, final String paramName, final T value,
-                                  final Function<T, Object> mapper) {
-        if (value != null && (!(value instanceof String s) || !s.isBlank())) {
-            clauses.add(condition);
-            params.put(paramName, mapper.apply(value));
-        }
     }
 }

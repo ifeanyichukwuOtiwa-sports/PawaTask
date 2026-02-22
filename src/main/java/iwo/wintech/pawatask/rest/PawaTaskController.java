@@ -4,6 +4,7 @@ import iwo.wintech.pawatask.persistence.dto.PawaTaskDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskUpDateDto;
 import iwo.wintech.pawatask.service.business.PawaTaskUseCases;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -19,12 +20,14 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping(value = "/api/tasks", version = "1.0")
+@Slf4j
+@RequestMapping(value = "/api/v1/tasks")
 public class PawaTaskController {
     private final PawaTaskUseCases service;
 
     @PostMapping
     public PawaTaskDto createTask(@RequestBody final PawaTaskDto dto, final UUID userId) {
+        log.info("User id: {}", userId);
         return service.createTask(dto, userId);
     }
 

@@ -20,7 +20,6 @@ public class PawaTaskUseCasesImpl implements PawaTaskUseCases {
 
     @Override
     public PawaTaskDto createTask(final PawaTaskDto dto, final UUID userId) {
-        validateUserOwnsTask(userId, userId);
         return service.createTask(dto);
     }
 

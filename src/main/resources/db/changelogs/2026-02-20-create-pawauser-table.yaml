@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-02-20-create-pawatask-table
+      author: sports
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: pawa_user
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE pawa_user (
+                  id BINARY(16) PRIMARY KEY,
+                  first_name VARCHAR(255),
+                  last_name VARCHAR(255),
+                  username VARCHAR(255) UNIQUE,
+                  password VARCHAR(255),
+                  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+              );
