@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface PawaTaskService {
-    PawaTaskDto createTask(PawaTaskDto dto);
+    PawaTaskDto createTask(PawaTaskDto dto, UUID userId);
     PawaTaskDto getTask(UUID id);
     List<PawaTaskDto> findAllTasks(UUID userId);
     void updateTask(UUID id, PawaTaskUpDateDto dto);

@@ -1,5 +1,6 @@
 package iwo.wintech.pawatask.rest;
 
+import iwo.wintech.pawatask.persistence.dto.CommentDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskUpDateDto;
 import iwo.wintech.pawatask.service.business.PawaTaskUseCases;
@@ -27,7 +28,6 @@ public class PawaTaskController {
 
     @PostMapping
     public PawaTaskDto createTask(@RequestBody final PawaTaskDto dto, final UUID userId) {
-        log.info("User id: {}", userId);
         return service.createTask(dto, userId);
     }
 
@@ -54,5 +54,15 @@ public class PawaTaskController {
     @PatchMapping("/{id}/complete")
     public void markAsCompleted(@PathVariable final UUID id, UUID userId) {
         service.markAsCompleted(id, userId);
+    }
+
+    @PostMapping("/{taskId}/comments")
+    public void addComment(@PathVariable final UUID taskId, @RequestBody final CommentDto dto) {
+        service.addComment(dto.withTaskId(taskId));
+    }
+
+    @GetMapping("/{taskId}/comments")
+    public List<CommentDto> getCommentsForTask(@PathVariable final UUID taskId) {
+        return service.getCommentsForTask(taskId);
     }
 }

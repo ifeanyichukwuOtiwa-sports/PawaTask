@@ -8,14 +8,17 @@ import iwo.wintech.pawatask.persistence.dto.PawaTaskDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskUpDateDto;
 import iwo.wintech.pawatask.service.mapper.PawaTaskMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 @RequiredArgsConstructor
+@Slf4j
 @Service
 public class PawaTaskServiceImpl implements PawaTaskService {
     private final Supplier<UUID> uuidSupplier;
@@ -24,9 +27,11 @@ public class PawaTaskServiceImpl implements PawaTaskService {
 
 
     @Override
-    public PawaTaskDto createTask(final PawaTaskDto dto) {
-        final PawaTaskDto newTaskWithId = dto.withId(uuidSupplier.get());
-        final PawaTask entity = mapper.toEntity(newTaskWithId);
+    public PawaTaskDto createTask(final PawaTaskDto dto, final UUID userId) {
+        log.info("Creating task {}, for user {}", userId, dto);
+        final PawaTaskDto newTaskWithId = dto.withId(UUID.randomUUID());
+        final PawaTask entity = mapper.toEntity(newTaskWithId).withCreatedAt(LocalDateTime.now());
+        log.info("Created task {}", entity);
         pawaTaskRepository.save(entity);
         return mapper.toDto(entity);
     }

@@ -20,7 +20,7 @@ public class PawaTaskUseCasesImpl implements PawaTaskUseCases {
 
     @Override
     public PawaTaskDto createTask(final PawaTaskDto dto, final UUID userId) {
-        return service.createTask(dto);
+        return service.createTask(dto, userId);
     }
 
     @Override

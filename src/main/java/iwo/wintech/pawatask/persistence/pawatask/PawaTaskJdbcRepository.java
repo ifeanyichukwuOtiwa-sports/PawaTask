@@ -1,14 +1,19 @@
 package iwo.wintech.pawatask.persistence.pawatask;
 
 import iwo.wintech.pawatask.entity.PawaTask;
+import iwo.wintech.pawatask.entity.Priority;
 import iwo.wintech.pawatask.persistence.common.PawaTaskFilter;
 import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
 import iwo.wintech.pawatask.persistence.common.SqlQueryBuilder;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskUpDateDto;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -50,10 +55,13 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
         final String sql = """
                 SELECT *
                 FROM pawa_task
-                WHERE id = :id 
+                WHERE id = :id
                     AND is_deleted = false
                 """;
-        return jdbcClient.sql(sql).param("id", PersistenceCommons.convertUUIDToBytes(id)).query(PawaTask.class).optional();
+        return jdbcClient.sql(sql)
+                .param("id", PersistenceCommons.convertUUIDToBytes(id))
+                .query(mapRowToPawaTask())
+                .optional();
     }
 
     @Override
@@ -63,7 +71,9 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
                 SET is_deleted = true
                 WHERE id = :id
                 """;
-        jdbcClient.sql(sql).param("id", PersistenceCommons.convertUUIDToBytes(id)).update();
+        jdbcClient.sql(sql).
+                param("id", PersistenceCommons.convertUUIDToBytes(id))
+                .update();
     }
 
     @Override
@@ -83,29 +93,57 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
     @Override
     public Optional<PawaTask> findByUserId(final UUID userId, final UUID taskId) {
         final String sql = """
-                SELECT id, user_id, title, description, due_date, priority, is_public, created_at
+                SELECT *
                 FROM pawa_task
                 WHERE user_id = :userId AND id = :taskId
                 """;
-        return jdbcClient.sql(sql).param("userId", PersistenceCommons.convertUUIDToBytes(userId)).param("taskId", PersistenceCommons.convertUUIDToBytes(taskId)).query(PawaTask.class).optional();
+        return jdbcClient.sql(sql)
+                .param("userId", PersistenceCommons.convertUUIDToBytes(userId))
+                .param("taskId", PersistenceCommons.convertUUIDToBytes(taskId))
+                .query(mapRowToPawaTask())
+                .optional();
     }
 
     @Override
     public List<PawaTask> findAllByUserId(final UUID userId) {
         final String sql = """
-                SELECT id, user_id, title, description, due_date, priority, is_public, created_at
+                SELECT *
                 FROM pawa_task
                 WHERE user_id = :userId
                 """;
-        return jdbcClient.sql(sql).param("userId", PersistenceCommons.convertUUIDToBytes(userId)).query(PawaTask.class).list();
+        return jdbcClient.sql(sql)
+                .param("userId", PersistenceCommons.convertUUIDToBytes(userId))
+                .query(mapRowToPawaTask())
+                .list();
+    }
+
+    private static @NonNull RowMapper<PawaTask> mapRowToPawaTask() {
+
+        return (rs, rowNum) -> PawaTask.builder()
+                .id(PersistenceCommons.convertBytesToUUID(rs.getBytes("id")))
+                .userId(PersistenceCommons.convertBytesToUUID(rs.getBytes("user_id")))
+                .title(rs.getString("title"))
+                .description(rs.getString("description"))
+                .dueDate(rs.getTimestamp("due_date").toLocalDateTime())
+                .priority(Priority.valueOf(rs.getString("priority")))
+                .isPublic(rs.getBoolean("is_public"))
+                .createdAt(rs.getTimestamp("created_at").toLocalDateTime())
+                .completed(rs.getBoolean("completed"))
+                .lastModified(getNullableLocalDateTime(rs.getTimestamp("last_modified")))
+                .isDeleted(rs.getBoolean("is_deleted"))
+                .build();
+    }
+
+    private static LocalDateTime getNullableLocalDateTime(final Timestamp ts) {
+        return ts == null ? null : ts.toLocalDateTime();
     }
 
     @Override
     public List<PawaTask> findTasksWithFilters(final PawaTaskFilter f) {
         var query = new SqlQueryBuilder("SELECT * FROM pawa_task", "is_deleted = false");
 
-        query.addCondition("user_id = :authorId", "authorId", f.userId(), PersistenceCommons::convertUUIDToBytes)
-                .addCondition("task_id = :taskId", "taskId", f.taskId(), PersistenceCommons::convertUUIDToBytes)
+        query.addCondition("user_id = :authorId", "authorId", PersistenceCommons.convertUUIDToBytes(f.userId()), Function.identity())
+                .addCondition("id = :taskId", "taskId", PersistenceCommons.convertUUIDToBytes(f.taskId()), Function.identity())
                 .addCondition("priority = :priority", "priority", f.priority(), Enum::name)
                 .addCondition("completed = :completed", "completed", f.completed(), Function.identity())
                 .addCondition("is_public = :isPublic", "isPublic", f.isPublic(), Function.identity())
@@ -116,7 +154,7 @@ public class PawaTaskJdbcRepository implements PawaTaskRepository {
         String sql = query.build();
         return jdbcClient.sql(sql)
                 .params(query.getParams())
-                .query(PawaTask.class)
+                .query(mapRowToPawaTask())
                 .list();
     }
 

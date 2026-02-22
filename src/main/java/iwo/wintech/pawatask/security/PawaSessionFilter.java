@@ -1,6 +1,5 @@
 package iwo.wintech.pawatask.security;
 
-import iwo.wintech.pawatask.exception.ErrorException;
 import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
 import iwo.wintech.pawatask.service.auth.SessionService;
 import jakarta.servlet.FilterChain;

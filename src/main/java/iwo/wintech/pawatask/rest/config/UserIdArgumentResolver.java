@@ -32,7 +32,7 @@ public class UserIdArgumentResolver implements HandlerMethodArgumentResolver {
     @Override
     public boolean supportsParameter(final MethodParameter parameter) {
         return parameter.getParameterType().equals(UUID.class) &&
-               (USER_ID.equals(parameter.getParameterName()) || USER_UUID.equals(parameter.getParameterName()));
+               ("userId".equals(parameter.getParameterName()) || "userUuid".equals(parameter.getParameterName()));
     }
 
     @Override

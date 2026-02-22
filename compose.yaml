@@ -7,6 +7,6 @@ services:
     ports:
       - '6033:3306'
   pawa-task-redis:
-    image: 'redis:6.0.17-alpine3.17'
+    image: 'redis:8.6.0-alpine3.23'
     ports:
       - '6379:6379'

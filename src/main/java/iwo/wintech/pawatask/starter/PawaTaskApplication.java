@@ -14,7 +14,7 @@ public class PawaTaskApplication {
     private PawaTaskApplication() {}
 
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         TimeZone.setDefault(TimeZone.getTimeZone(ZoneOffset.UTC));
         SpringApplication.run(PawaTaskApplication.class, args);
     }

@@ -2,12 +2,14 @@ package iwo.wintech.pawatask.rest.auth;
 
 import iwo.wintech.pawatask.entity.PawaUser;
 import iwo.wintech.pawatask.exception.ErrorException;
+import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
 import iwo.wintech.pawatask.persistence.dto.PawaUserDto;
 import iwo.wintech.pawatask.persistence.user.PawaUserMapper;
 import iwo.wintech.pawatask.persistence.user.PawaUserRepository;
 import iwo.wintech.pawatask.service.auth.SessionService;
 import iwo.wintech.pawatask.service.dto.LoginDto;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Arrays;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -61,5 +65,32 @@ public class AuthController {
                 .password(passwordEncoder.encode(register.password()))
                 .build();
         userRepository.save(user);
+    }
+
+    @PostMapping("/logout")
+    public void logout(final HttpServletRequest request, final HttpServletResponse response) {
+        final String token = Optional.ofNullable(request.getHeader(PersistenceCommons.TOKEN_HEADER))
+                .or(() -> {
+                    final Cookie[] cookies = request.getCookies();
+                    if (cookies == null) return Optional.empty();
+                    return Arrays.stream(cookies)
+                            .filter(c -> PersistenceCommons.TOKEN_HEADER.equals(c.getName()))
+                            .map(Cookie::getValue)
+                            .findFirst();
+                }).orElseThrow(ErrorException::new);
+
+        sessionService.invalidateSession(token);
+
+        final Cookie cookie = getCookie();
+        response.addCookie(cookie);
+    }
+
+    private Cookie getCookie() {
+        final Cookie cookie = new Cookie(PersistenceCommons.TOKEN_HEADER, null);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setMaxAge(0);
+        cookie.setPath("/");
+        return cookie;
     }
 }

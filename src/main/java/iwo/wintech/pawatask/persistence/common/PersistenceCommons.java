@@ -3,10 +3,7 @@ package iwo.wintech.pawatask.persistence.common;
 import lombok.experimental.UtilityClass;
 
 import java.nio.ByteBuffer;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
 
 @UtilityClass
 public class PersistenceCommons {
@@ -24,6 +21,8 @@ public class PersistenceCommons {
 
     public static UUID convertBytesToUUID(final byte[] bytes) {
         final ByteBuffer bb = ByteBuffer.wrap(bytes);
-        return new UUID(bb.getLong(), bb.getLong());
+        long firstLong = bb.getLong();
+        long secondLong = bb.getLong();
+        return new UUID(firstLong, secondLong);
     }
 }

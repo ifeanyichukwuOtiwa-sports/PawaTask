@@ -10,7 +10,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 @RequiredArgsConstructor
 @Component
@@ -18,7 +17,6 @@ public class SessionService {
     private static final String SESSION_KEY = "pawa.task.user:session:";
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
-    private final Supplier<UUID> uuidSupplier;
     @Value( "${pawa.task.session.duration:PT30M}")
     private Duration sessionDuration;
 
@@ -38,5 +36,10 @@ public class SessionService {
         }
         final PawaUserDto user = objectMapper.readValue(json, PawaUserDto.class);
         return Optional.of(user);
+    }
+
+    public void invalidateSession(final String token) {
+        final String key = SESSION_KEY + token;
+        redisTemplate.delete(key);
     }
 }

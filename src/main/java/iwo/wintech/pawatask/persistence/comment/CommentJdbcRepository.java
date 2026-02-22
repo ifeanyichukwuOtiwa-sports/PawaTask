@@ -1,7 +1,6 @@
 package iwo.wintech.pawatask.persistence.comment;
 
 import iwo.wintech.pawatask.entity.Comment;
-import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -34,7 +33,7 @@ public class CommentJdbcRepository implements CommentRepository {
                 WHERE id = :id
                 """;
         return jdbcClient.sql(sql)
-                .param("id", PersistenceCommons.convertUUIDToBytes(id))
+                .param("id", id)
                 .query(Comment.class).optional();
     }
 
@@ -47,7 +46,7 @@ public class CommentJdbcRepository implements CommentRepository {
                     AND (is_hidden = false OR :includeHidden)
                 """;
         return jdbcClient.sql(sql)
-                .param("taskId", PersistenceCommons.convertUUIDToBytes(taskId))
+                .param("taskId", taskId)
                 .param("includeHidden", includeHidden)
                 .query(Comment.class).list();
     }
@@ -60,7 +59,7 @@ public class CommentJdbcRepository implements CommentRepository {
                 WHERE id = :commentId
                 """;
         jdbcClient.sql(sql)
-                .param("commentId", PersistenceCommons.convertUUIDToBytes(commentId))
+                .param("commentId", commentId)
                 .param("isHidden", isHidden)
                 .update();
     }

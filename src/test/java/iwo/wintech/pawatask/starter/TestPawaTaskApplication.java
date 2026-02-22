@@ -1,6 +1,5 @@
-package iwo.wintech.todo;
+package iwo.wintech.pawatask.starter;
 
-import iwo.wintech.pawatask.starter.PawaTaskApplication;
 import org.springframework.boot.SpringApplication;
 
 public class TestPawaTaskApplication {
