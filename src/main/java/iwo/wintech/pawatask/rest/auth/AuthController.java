@@ -1,7 +1,7 @@
 package iwo.wintech.pawatask.rest.auth;
 
 import iwo.wintech.pawatask.entity.PawaUser;
-import iwo.wintech.pawatask.exception.ErrorException;
+import iwo.wintech.pawatask.exception.UnauthorizedException;
 import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
 import iwo.wintech.pawatask.persistence.dto.PawaUserDto;
 import iwo.wintech.pawatask.persistence.user.PawaUserMapper;
@@ -38,7 +38,7 @@ public class AuthController {
     public LoginResponse login(@RequestBody LoginDto login, final HttpServletResponse httpResponse) {
         final PawaUser user = userRepository.findByUsername(login.username())
                 .filter(u -> passwordEncoder.matches(login.password(), u.password()))
-                .orElseThrow(ErrorException::new);
+                .orElseThrow(() -> new UnauthorizedException("Invalid username or password"));
 
         final PawaUserDto dto = mapper.toDto(user);
         final String token = sessionService.createSession(dto);
@@ -77,7 +77,7 @@ public class AuthController {
                             .filter(c -> PersistenceCommons.TOKEN_HEADER.equals(c.getName()))
                             .map(Cookie::getValue)
                             .findFirst();
-                }).orElseThrow(ErrorException::new);
+                }).orElseThrow(() -> new UnauthorizedException("No active session found"));
 
         sessionService.invalidateSession(token);
 

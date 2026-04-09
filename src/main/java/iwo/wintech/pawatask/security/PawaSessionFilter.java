@@ -1,5 +1,6 @@
 package iwo.wintech.pawatask.security;
 
+import iwo.wintech.pawatask.exception.UnauthorizedException;
 import iwo.wintech.pawatask.persistence.common.PersistenceCommons;
 import iwo.wintech.pawatask.service.auth.SessionService;
 import jakarta.servlet.FilterChain;
@@ -23,21 +24,18 @@ public class PawaSessionFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain filterChain) throws ServletException, IOException {
-        final String userId = Optional.ofNullable(request.getHeader(PersistenceCommons.USER_ID))
-                .or(() -> Optional.ofNullable(request.getHeader(PersistenceCommons.USER_UUID)))
-                .orElseThrow(() -> new IllegalArgumentException("User id or uuid header is missing"));
         final String token = Optional.ofNullable(request.getHeader(PersistenceCommons.TOKEN_HEADER))
                 .or(() -> {
+                    if (request.getCookies() == null) return Optional.empty();
                     return Arrays.stream(request.getCookies())
                             .filter(c -> PersistenceCommons.TOKEN_HEADER.equals(c.getName()))
                             .map(Cookie::getValue)
                             .findFirst();
-                }).orElseThrow(() -> new IllegalArgumentException("Token header is missing"));
+                }).orElseThrow(() -> new UnauthorizedException("Token header is missing"));
 
         final PawaUserAuthentication authenticatedUser = sessionService.getUserFromSession(token)
-                .filter(x -> userId.equals(x.userId().toString()))
                 .map(u -> new PawaUserAuthentication(u, true))
-                .orElseThrow(() -> new IllegalArgumentException("User session not found"));
+                .orElseThrow(() -> new UnauthorizedException("User session not found"));
 
         SecurityContextHolder.getContext().setAuthentication(authenticatedUser);
 
@@ -45,7 +43,7 @@ public class PawaSessionFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(final HttpServletRequest request) throws ServletException {
+    protected boolean shouldNotFilter(final HttpServletRequest request) {
         final String path = request.getServletPath();
         return path.startsWith("/auth/");
     }

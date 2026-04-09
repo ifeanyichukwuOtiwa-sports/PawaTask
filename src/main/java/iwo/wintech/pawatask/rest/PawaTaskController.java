@@ -57,12 +57,12 @@ public class PawaTaskController {
     }
 
     @PostMapping("/{taskId}/comments")
-    public void addComment(@PathVariable final UUID taskId, @RequestBody final CommentDto dto) {
-        service.addComment(dto.withTaskId(taskId));
+    public void addComment(@PathVariable final UUID taskId, @RequestBody final CommentDto dto, final UUID userId) {
+        service.addComment(dto.withTaskId(taskId).withAuthorId(userId), userId);
     }
 
     @GetMapping("/{taskId}/comments")
-    public List<CommentDto> getCommentsForTask(@PathVariable final UUID taskId) {
-        return service.getCommentsForTask(taskId);
+    public List<CommentDto> getCommentsForTask(@PathVariable final UUID taskId, final UUID userId) {
+        return service.getCommentsForTask(taskId, userId);
     }
 }

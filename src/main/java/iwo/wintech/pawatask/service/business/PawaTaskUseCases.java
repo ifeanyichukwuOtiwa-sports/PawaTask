@@ -14,6 +14,6 @@ public interface PawaTaskUseCases {
     void updateTask(UUID id, PawaTaskUpDateDto dto, final UUID userId);
     void deleteTask(UUID id, final UUID userId);
     void markAsCompleted(UUID id, UUID userId);
-    void addComment(CommentDto dto);
-    List<CommentDto> getCommentsForTask(UUID taskId);
+    void addComment(CommentDto dto, UUID userId);
+    List<CommentDto> getCommentsForTask(UUID taskId, UUID userId);
 }

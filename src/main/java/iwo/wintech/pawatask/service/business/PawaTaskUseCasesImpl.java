@@ -1,6 +1,6 @@
 package iwo.wintech.pawatask.service.business;
 
-import iwo.wintech.pawatask.exception.ErrorException;
+import iwo.wintech.pawatask.exception.ForbiddenException;
 import iwo.wintech.pawatask.persistence.dto.CommentDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskDto;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskUpDateDto;
@@ -31,7 +31,6 @@ public class PawaTaskUseCasesImpl implements PawaTaskUseCases {
 
     @Override
     public List<PawaTaskDto> findAllTasks(final UUID userId, final UUID id) {
-        validateUserOwnsTask(userId, id);
         return service.findAllTasks(userId);
     }
 
@@ -54,17 +53,19 @@ public class PawaTaskUseCasesImpl implements PawaTaskUseCases {
     }
 
     @Override
-    public void addComment(final CommentDto dto) {
+    public void addComment(final CommentDto dto, final UUID userId) {
+        validateUserOwnsTask(userId, dto.taskId());
         commentService.addComment(dto);
     }
 
     @Override
-    public List<CommentDto> getCommentsForTask(final UUID taskId) {
+    public List<CommentDto> getCommentsForTask(final UUID taskId, final UUID userId) {
+        validateUserOwnsTask(userId, taskId);
         return commentService.getCommentsForTask(taskId);
     }
 
     private void validateUserOwnsTask(final UUID userId, final UUID taskId) {
         service.findTaskByUserAndTaskId(userId, taskId)
-                .orElseThrow(ErrorException::new);
+                .orElseThrow(() -> new ForbiddenException("Access denied: User does not own the task"));
     }
 }

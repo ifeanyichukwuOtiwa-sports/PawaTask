@@ -27,7 +27,7 @@ public class PawaTaskRestConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 .allowedOriginPatterns("*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE")
-                .allowedHeaders("Content-Type", PersistenceCommons.TOKEN_HEADER, PersistenceCommons.USER_ID, PersistenceCommons.USER_UUID)
+                .allowedHeaders("Content-Type", PersistenceCommons.TOKEN_HEADER)
                 .allowCredentials(true);
     }
 

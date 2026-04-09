@@ -1,7 +1,7 @@
 package iwo.wintech.pawatask.service.pawatask;
 
 import iwo.wintech.pawatask.entity.PawaTask;
-import iwo.wintech.pawatask.exception.ErrorException;
+import iwo.wintech.pawatask.exception.ResourceNotFoundException;
 import iwo.wintech.pawatask.persistence.common.PawaTaskFilter;
 import iwo.wintech.pawatask.persistence.pawatask.PawaTaskRepository;
 import iwo.wintech.pawatask.persistence.dto.PawaTaskDto;
@@ -29,7 +29,7 @@ public class PawaTaskServiceImpl implements PawaTaskService {
     @Override
     public PawaTaskDto createTask(final PawaTaskDto dto, final UUID userId) {
         log.info("Creating task {}, for user {}", userId, dto);
-        final PawaTaskDto newTaskWithId = dto.withId(UUID.randomUUID());
+        final PawaTaskDto newTaskWithId = dto.withId(uuidSupplier.get()).withUserId(userId);
         final PawaTask entity = mapper.toEntity(newTaskWithId).withCreatedAt(LocalDateTime.now());
         log.info("Created task {}", entity);
         pawaTaskRepository.save(entity);
@@ -40,7 +40,7 @@ public class PawaTaskServiceImpl implements PawaTaskService {
     public PawaTaskDto getTask(final UUID id) {
         return pawaTaskRepository.findById(id)
                 .map(mapper::toDto)
-                .orElseThrow(ErrorException::new);
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
     }
 
     @Override

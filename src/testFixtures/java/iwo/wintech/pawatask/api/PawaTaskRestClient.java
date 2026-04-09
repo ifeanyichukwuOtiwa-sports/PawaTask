@@ -9,7 +9,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
 import static iwo.wintech.pawatask.persistence.common.PersistenceCommons.TOKEN_HEADER;
-import static iwo.wintech.pawatask.persistence.common.PersistenceCommons.USER_ID;
 
 public class PawaTaskRestClient {
     private final RestClient restClient;
@@ -79,7 +78,6 @@ public class PawaTaskRestClient {
     private RestClient authenticatedRequest() {
         return restClient.mutate()
                 .defaultHeader(TOKEN_HEADER, token)
-                .defaultHeader(USER_ID, userId)
                 .build();
     }
 }

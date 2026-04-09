@@ -91,7 +91,7 @@ class PawaTaskApplicationTests {
             final List<CommentDto> comments = session.client().comments().getForTask(createdTask.id());
             assertThat(comments).hasSize(1);
             assertThat(comments.getFirst().content()).isEqualTo("Sanity check comment");
-            assertThat(comments.getFirst().authorId()).isEqualTo(authorId);
+            assertThat(comments.getFirst().authorId()).isEqualTo(UUID.fromString(session.userId()));
             assertThat(comments.getFirst().taskId()).isEqualTo(createdTask.id());
 
             session.client().tasks().delete(createdTask.id());
@@ -102,6 +102,30 @@ class PawaTaskApplicationTests {
 
         assertThatExceptionOfType(HttpClientErrorException.Forbidden.class)
                 .isThrownBy(() -> client.tasks().findAll());
+    }
+
+    @Test
+    void verifyUserCannotAccessAnotherUsersTask() {
+        final RegisterDto owner = new RegisterDto("ownerFirstName", "ownerLastName", "ownerUserName", "testPassword");
+        final RegisterDto outsider = new RegisterDto("outsiderFirstName", "outsiderLastName", "outsiderUserName", "testPassword");
+
+        final UUID taskId;
+        try (final var ownerSession = client.register(owner).startSession("ownerUserName", "testPassword")) {
+            taskId = ownerSession.client().tasks().create(PawaTaskDto.builder()
+                    .title("Private Task")
+                    .description("Only the owner should access this task")
+                    .priority(Priority.MEDIUM)
+                    .dueDate(LocalDateTime.now().plusDays(1))
+                    .build()).id();
+        }
+
+        client.register(outsider);
+        try (final var outsiderSession = client.startSession("outsiderUserName", "testPassword")) {
+            assertThatExceptionOfType(HttpClientErrorException.Forbidden.class)
+                    .isThrownBy(() -> outsiderSession.client().tasks().get(taskId));
+            assertThatExceptionOfType(HttpClientErrorException.Forbidden.class)
+                    .isThrownBy(() -> outsiderSession.client().comments().getForTask(taskId));
+        }
     }
 
 }
